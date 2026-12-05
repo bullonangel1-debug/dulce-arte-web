@@ -372,6 +372,26 @@ code {
   padding: 0 16px 28px;
 }
 
+.pie p {
+  margin: 4px 0;
+}
+
+.pie .version {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--papel);
+  font-size: 13px;
+}
+
+.pie .version.restaurada {
+  border-color: #e9c98f;
+  background: #fbefd9;
+  color: var(--ambar);
+}
+
 @media (max-width: 720px) {
   .cabecera { padding: 16px 16px 0; }
   main { padding: 20px 16px 32px; }
