@@ -14,7 +14,9 @@ const obligatorios = [
   'inventario/inventario.js',
   'ventas/ventas.js',
   'config/flags.json',
+  'scripts/construir-sitio.sh',
   'README.md',
+  'CHANGELOG.md',
 ];
 for (const archivo of obligatorios) {
   if (!existsSync(archivo)) {

@@ -157,3 +157,20 @@ async function aplicarFlags() {
   }
 }
 aplicarFlags();
+
+// ---------- Versión publicada ----------
+// El archivo config/version.json lo genera el script de despliegue (CD 1, CD 2 o CD 3).
+async function mostrarVersion() {
+  const destino = $('#version-sitio');
+  try {
+    const respuesta = await fetch('config/version.json', { cache: 'no-store' });
+    if (!respuesta.ok) throw new Error('sin versión');
+    const v = await respuesta.json();
+    const restaurada = v.tipo === 'rollback' ? ' (versión restaurada)' : '';
+    destino.textContent = `Versión ${v.version}${restaurada} · publicada el ${v.fecha} · commit ${v.commit}`;
+    destino.classList.toggle('restaurada', v.tipo === 'rollback');
+  } catch {
+    destino.textContent = 'Versión local de desarrollo';
+  }
+}
+mostrarVersion();

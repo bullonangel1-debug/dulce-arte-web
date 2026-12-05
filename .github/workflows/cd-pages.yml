@@ -1,4 +1,4 @@
-name: CD - Despliegue en GitHub Pages
+name: CD 1 - Despliegue en GitHub Pages
 
 on:
   push:
@@ -38,15 +38,28 @@ jobs:
     needs: verificar
     runs-on: ubuntu-latest
     steps:
-      - name: Clonar repositorio
+      - name: Clonar repositorio con sus etiquetas de version
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Calcular la version que se publica
+        id: version
+        run: |
+          ULTIMA=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -z "$ULTIMA" ]; then
+            VERSION="desarrollo"
+          else
+            CAMBIOS=$(git rev-list --count "$ULTIMA"..HEAD)
+            if [ "$CAMBIOS" -eq 0 ]; then VERSION="$ULTIMA"; else VERSION="$ULTIMA+$CAMBIOS"; fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version a publicar: $VERSION"
 
       - name: Copiar solo los archivos del sitio a la carpeta dist
-        run: |
-          mkdir dist
-          cp -r index.html styles.css app.js catalogo inventario ventas config dist/
-          find dist -name "README.md" -delete
-          ls -R dist
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/construir-sitio.sh . dist "$VERSION" "$GITHUB_SHA" despliegue
 
       - name: Empaquetar el sitio para GitHub Pages
         uses: actions/upload-pages-artifact@v4

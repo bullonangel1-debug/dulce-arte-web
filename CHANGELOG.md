@@ -1,0 +1,24 @@
+# Registro de cambios (CHANGELOG)
+
+Este archivo resume los cambios de cada versión del sistema web de Dulce Arte.
+Las versiones siguen el formato **vMAYOR.MENOR.PARCHE** (versionado semántico):
+
+- **MAYOR**: cambios que modifican la forma de trabajar del sistema.
+- **MENOR**: nuevas funcionalidades que no afectan a las existentes.
+- **PARCHE**: correcciones de errores (hotfix).
+
+Cada versión se publica con el script **CD 2 – Publicar una versión (Release)** y se puede
+volver a publicar con el script **CD 3 – Volver a una versión anterior (rollback)**.
+
+## [v1.0.0] – Primera versión estable
+
+### Agregado
+- Módulo de catálogo: búsqueda, filtro por categoría y descuentos (issues #3 y #4).
+- Módulo de inventario: stock mínimo, cantidad a reponer y alertas de vencimiento, con 9 pruebas (issue #7).
+- Módulo de ventas: subtotal de cada venta y cierre de caja por método de pago.
+- Reserva de tortas temáticas, liberada con el feature flag `reservaTortasTematicas` (issue #9).
+- Cuatro flujos de integración continua (issue #6) y despliegue continuo en GitHub Pages (issue #8).
+- Publicación de versiones (Release), vuelta atrás (rollback) y versión visible en el pie de la página (issue #12).
+
+### Corregido
+- El cierre de caja no sumaba los pagos con Yape (hotfix, issue #11).
