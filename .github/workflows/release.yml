@@ -1,0 +1,86 @@
+name: CD 2 - Publicar una version (Release)
+
+# Se ejecuta a mano desde la pestaña Actions: "Run workflow" e indicar la version.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Numero de version (ejemplo: v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  verificar:
+    name: Verificar antes de publicar la version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio con sus etiquetas
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Revisar la rama, el formato y que la version no exista
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Las versiones solo se publican desde la rama main."
+            exit 1
+          fi
+          if ! echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::La version debe tener el formato vMAYOR.MENOR.PARCHE (ejemplo: v1.0.0)."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            echo "::error::La version $VERSION ya existe."
+            exit 1
+          fi
+          echo "La version $VERSION es valida."
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Validar estructura y configuracion
+        run: npm run validar
+
+  publicar:
+    name: Crear la etiqueta y el Release
+    needs: verificar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v5
+
+      - name: Preparar y comprimir el sitio de esta version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash scripts/construir-sitio.sh . "dulce-arte-web-$VERSION" "$VERSION" "$GITHUB_SHA" release
+          zip -r "dulce-arte-web-$VERSION.zip" "dulce-arte-web-$VERSION"
+
+      - name: Crear la etiqueta y el Release con la lista de cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "$VERSION" "dulce-arte-web-$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Dulce Arte $VERSION" \
+            --generate-notes
+
+      - name: Resumen
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "### Version $VERSION publicada" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${GITHUB_SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/$VERSION" >> "$GITHUB_STEP_SUMMARY"
