@@ -34,6 +34,14 @@ funcionalidad.
 4. Corregir el código hasta que el CI termine en verde.
 5. Revisar, integrar a main y verificar el despliegue.
 
-## 7. Reversión (rollback)
-Si un cambio integrado provoca un fallo, se revierte con el botón **Revert** del pull request en
-GitHub (equivale a `git revert`). El despliegue continuo publica de nuevo la versión estable.
+## 7. Aprobación de QA
+Antes de publicar en producción, el CD 1 espera la aprobación de un integrante en el entorno `qa`
+(Actions → Review deployments). Solo se aprueba si las pruebas están en verde.
+
+## 8. Versiones y reversión (rollback)
+- Cada versión estable se registra con el script **CD 2** (formato `vMAYOR.MENOR.PARCHE`) y se describe
+  en `CHANGELOG.md`.
+- Si la versión publicada falla, el script **CD 3** vuelve a publicar una versión estable anterior.
+- Para deshacer un cambio concreto también se puede usar el botón **Revert** del pull request.
+
+Detalle de cada paso: [manual-github.md](manual-github.md).

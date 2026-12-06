@@ -22,6 +22,8 @@ const obligatorios = [
   'scripts/revisar-sitio.js',
   'README.md',
   'CHANGELOG.md',
+  'docs/manual-github.md',
+  'docs/manual-usuario-sistema.md',
 ];
 for (const archivo of obligatorios) {
   if (!existsSync(archivo)) {
