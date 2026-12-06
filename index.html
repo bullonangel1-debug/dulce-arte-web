@@ -21,6 +21,7 @@
     </div>
     <nav class="pestanas" aria-label="Módulos del sistema">
       <button class="pestana activa" type="button" data-modulo="catalogo">Catálogo</button>
+      <button class="pestana" type="button" data-modulo="pedidos">Pedidos <span class="contador" id="contador-carrito" hidden>0</span></button>
       <button class="pestana" type="button" data-modulo="inventario">Inventario</button>
       <button class="pestana" type="button" data-modulo="ventas">Ventas</button>
       <button class="pestana" type="button" data-modulo="reservas" id="pestana-reservas" hidden>Tortas temáticas</button>
@@ -40,6 +41,66 @@
       </div>
       <div class="tarjetas" id="lista-productos"></div>
       <p class="vacio" id="sin-resultados" hidden>No se encontraron productos con ese criterio.</p>
+    </section>
+
+    <section class="modulo" id="modulo-pedidos" aria-labelledby="titulo-pedidos">
+      <div class="modulo-cabecera">
+        <h2 id="titulo-pedidos">Pedidos online</h2>
+        <p class="nota">Cada pedido registrado descuenta sus insumos del inventario. Pedidos desde S/ 200 tienen 10 % de descuento.</p>
+      </div>
+      <div class="indicadores" id="indicadores-pedidos"></div>
+
+      <div class="pedidos-grid">
+        <div class="panel">
+          <h3>Nuevo pedido</h3>
+          <form class="fila-agregar" id="form-agregar">
+            <label for="producto-pedido">Producto</label>
+            <select id="producto-pedido"></select>
+            <label for="cantidad-pedido">Cantidad</label>
+            <input id="cantidad-pedido" type="number" min="1" max="50" value="1" required>
+            <button type="submit" class="boton">Agregar</button>
+          </form>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th><span class="oculto">Quitar</span></th></tr>
+              </thead>
+              <tbody id="tabla-carrito"></tbody>
+            </table>
+          </div>
+          <p class="vacio" id="carrito-vacio">El carrito está vacío. Agregue productos desde aquí o desde el catálogo.</p>
+        </div>
+
+        <form class="panel datos-pedido" id="form-pedido">
+          <h3>Datos del pedido</h3>
+          <label for="cliente-nombre">Cliente</label>
+          <input id="cliente-nombre" type="text" placeholder="Nombre y apellido" autocomplete="name">
+          <label for="cliente-telefono">Celular</label>
+          <input id="cliente-telefono" type="tel" placeholder="9XXXXXXXX" inputmode="numeric" maxlength="9">
+          <fieldset class="entrega">
+            <legend>Entrega</legend>
+            <label><input type="radio" name="entrega" value="recojo" checked> Recojo en tienda</label>
+            <label><input type="radio" name="entrega" value="delivery"> Delivery (S/ 7.00; gratis desde S/ 100)</label>
+          </fieldset>
+          <dl class="totales" id="totales-pedido"></dl>
+          <button type="submit" class="boton">Registrar pedido</button>
+          <p class="mensaje" id="mensaje-pedido" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="modulo-cabecera subtitulo">
+        <h3>Pedidos registrados</h3>
+        <button type="button" class="boton secundario" id="reiniciar-demo">Reiniciar demostración</button>
+      </div>
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Cliente</th><th>Detalle</th><th>Entrega</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tabla-pedidos"></tbody>
+        </table>
+      </div>
+      <p class="vacio" id="sin-pedidos">Todavía no hay pedidos registrados.</p>
     </section>
 
     <section class="modulo" id="modulo-inventario" aria-labelledby="titulo-inventario">
@@ -101,6 +162,8 @@
       </form>
     </section>
   </main>
+
+  <p class="aviso" id="aviso" role="status" aria-live="polite" hidden></p>
 
   <footer class="pie">
     <p>Prototipo académico con datos ficticios · Desplegado automáticamente con GitHub Actions en GitHub Pages</p>
