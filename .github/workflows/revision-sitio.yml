@@ -1,0 +1,49 @@
+name: CD 4 - Revision del sitio publicado
+
+# Revisa el sitio en un navegador real despues de cada despliegue o vuelta atras,
+# todos los dias a las 8:00 a. m. (hora de Lima) y cuando se ejecuta a mano.
+on:
+  workflow_run:
+    workflows:
+      - "CD 1 - Despliegue en GitHub Pages"
+      - "CD 3 - Volver a una version anterior (rollback)"
+    types: [ completed ]
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Revisar el sitio y guardar capturas
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Instalar el navegador de pruebas (Playwright)
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Revisar el sitio publicado
+        env:
+          URL_SITIO: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          COMMIT_ESPERADO: ${{ github.event.workflow_run.name == 'CD 1 - Despliegue en GitHub Pages' && github.event.workflow_run.head_sha || '' }}
+        run: node scripts/revisar-sitio.js
+
+      - name: Guardar las capturas de pantalla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-del-sitio
+          path: capturas/
+          retention-days: 30

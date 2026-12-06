@@ -28,7 +28,14 @@ jobs:
           node-version: '22'
 
       - name: Ejecutar pruebas
-        run: npm test
+        shell: bash
+        run: |
+          npm test | tee resultado-pruebas.txt
+          APROBADAS=$(grep -E '^# pass' resultado-pruebas.txt | awk '{print $3}')
+          FALLIDAS=$(grep -E '^# fail' resultado-pruebas.txt | awk '{print $3}')
+          echo "### Pruebas antes del despliegue" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Pruebas aprobadas: $APROBADAS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Pruebas fallidas: $FALLIDAS" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validar estructura y configuracion
         run: npm run validar
@@ -66,9 +73,24 @@ jobs:
         with:
           path: dist
 
+  aprobacion-qa:
+    name: Aprobacion de QA
+    needs: construir
+    runs-on: ubuntu-latest
+    # El entorno "qa" tiene revisores obligatorios (Settings > Environments):
+    # el despliegue espera aqui hasta que un integrante lo apruebe.
+    environment:
+      name: qa
+    steps:
+      - name: Registrar la aprobacion
+        run: |
+          echo "### Aprobacion de QA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit aprobado para produccion: \`${GITHUB_SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Cambio enviado por: $GITHUB_ACTOR" >> "$GITHUB_STEP_SUMMARY"
+
   desplegar:
     name: Publicar en GitHub Pages
-    needs: construir
+    needs: aprobacion-qa
     runs-on: ubuntu-latest
     environment:
       name: github-pages
