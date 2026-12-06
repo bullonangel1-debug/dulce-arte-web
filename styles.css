@@ -432,6 +432,10 @@ code {
   clip: rect(0 0 0 0);
 }
 
+.contador[hidden] {
+  display: none;
+}
+
 .contador {
   display: inline-grid;
   place-items: center;

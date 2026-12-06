@@ -19,6 +19,7 @@ const obligatorios = [
   'pedidos/pedidos.js',
   'config/flags.json',
   'scripts/construir-sitio.sh',
+  'scripts/revisar-sitio.js',
   'README.md',
   'CHANGELOG.md',
 ];

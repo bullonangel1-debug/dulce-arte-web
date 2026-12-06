@@ -18,6 +18,8 @@ volver a publicar con el script **CD 3 – Volver a una versión anterior (rollb
 - Cada pedido descuenta del inventario los insumos de su receta; un insumo vencido o sin stock impide registrarlo.
 - 14 pruebas automatizadas del módulo de pedidos (35 pruebas en total).
 - El CI 3 valida que cada producto tenga receta y que la receta use insumos registrados.
+- Aprobación de QA: el CD 1 espera la aprobación de un integrante (entorno `qa`) antes de publicar (issue #22).
+- CD 4: revisión automática del sitio publicado en un navegador real, con capturas de pantalla como evidencia (issue #22).
 
 ## [v1.0.0] – Primera versión estable
 
