@@ -10,6 +10,15 @@ Las versiones siguen el formato **vMAYOR.MENOR.PARCHE** (versionado semántico):
 Cada versión se publica con el script **CD 2 – Publicar una versión (Release)** y se puede
 volver a publicar con el script **CD 3 – Volver a una versión anterior (rollback)**.
 
+## [Sin publicar]
+
+### Agregado
+- Módulo de pedidos online: carrito, datos del cliente, recojo o delivery, descuento del 10 % desde S/ 200,
+  seguimiento del estado del pedido y cancelación (issue #21).
+- Cada pedido descuenta del inventario los insumos de su receta; un insumo vencido o sin stock impide registrarlo.
+- 14 pruebas automatizadas del módulo de pedidos (35 pruebas en total).
+- El CI 3 valida que cada producto tenga receta y que la receta use insumos registrados.
+
 ## [v1.0.0] – Primera versión estable
 
 ### Agregado

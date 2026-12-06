@@ -1,8 +1,11 @@
 // Validación de la estructura y configuración del proyecto (usada por el CI 3).
 // Revisa que existan los archivos obligatorios, que los feature flags sean válidos,
-// que el catálogo no tenga precios incorrectos y que no se suban credenciales.
+// que el catálogo no tenga precios incorrectos, que cada producto tenga receta
+// y que no se suban credenciales.
 import { existsSync, readFileSync } from 'node:fs';
 import { PRODUCTOS } from '../catalogo/catalogo.js';
+import { insumosDemo } from '../inventario/inventario.js';
+import { RECETAS } from '../pedidos/pedidos.js';
 
 const errores = [];
 
@@ -13,6 +16,7 @@ const obligatorios = [
   'catalogo/catalogo.js',
   'inventario/inventario.js',
   'ventas/ventas.js',
+  'pedidos/pedidos.js',
   'config/flags.json',
   'scripts/construir-sitio.sh',
   'README.md',
@@ -48,7 +52,25 @@ for (const producto of PRODUCTOS) {
   }
 }
 
-// 3. No se deben subir archivos con credenciales.
+// 3. Cada producto debe tener receta y cada receta debe usar insumos registrados.
+const insumos = new Set(insumosDemo(new Date()).map((i) => i.id));
+for (const producto of PRODUCTOS) {
+  const receta = RECETAS[producto.id];
+  if (!receta) {
+    errores.push(`El producto ${producto.id} no tiene receta en pedidos/pedidos.js`);
+    continue;
+  }
+  for (const [insumo, cantidad] of Object.entries(receta)) {
+    if (!insumos.has(insumo)) {
+      errores.push(`La receta de ${producto.id} usa un insumo que no existe: ${insumo}`);
+    }
+    if (!(cantidad > 0)) {
+      errores.push(`Cantidad no válida de ${insumo} en la receta de ${producto.id}`);
+    }
+  }
+}
+
+// 4. No se deben subir archivos con credenciales.
 if (existsSync('.env')) {
   errores.push('El archivo .env no debe subirse al repositorio');
 }
@@ -58,4 +80,6 @@ if (errores.length > 0) {
   errores.forEach((e) => console.error(`  - ${e}`));
   process.exit(1);
 }
-console.log(`Estructura y configuración correctas (${obligatorios.length} archivos, ${PRODUCTOS.length} productos).`);
+console.log(
+  `Estructura y configuración correctas (${obligatorios.length} archivos, ${PRODUCTOS.length} productos con receta).`
+);
