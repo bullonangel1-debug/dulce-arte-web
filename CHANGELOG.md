@@ -10,7 +10,7 @@ Las versiones siguen el formato **vMAYOR.MENOR.PARCHE** (versionado semántico):
 Cada versión se publica con el script **CD 2 – Publicar una versión (Release)** y se puede
 volver a publicar con el script **CD 3 – Volver a una versión anterior (rollback)**.
 
-## [Sin publicar]
+## [v1.1.0] – Módulo de pedidos, aprobación de QA y manuales
 
 ### Agregado
 - Módulo de pedidos online: carrito, datos del cliente, recojo o delivery, descuento del 10 % desde S/ 200,
@@ -20,6 +20,8 @@ volver a publicar con el script **CD 3 – Volver a una versión anterior (rollb
 - El CI 3 valida que cada producto tenga receta y que la receta use insumos registrados.
 - Aprobación de QA: el CD 1 espera la aprobación de un integrante (entorno `qa`) antes de publicar (issue #22).
 - CD 4: revisión automática del sitio publicado en un navegador real, con capturas de pantalla como evidencia (issue #22).
+- Manual de usuario de GitHub (`docs/manual-github.md`) y manual de usuario del sistema (`docs/manual-usuario-sistema.md`) (issue #23).
+- README con insignias de estado de los flujos de CI/CD.
 
 ## [v1.0.0] – Primera versión estable
 
